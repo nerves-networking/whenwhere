@@ -27,7 +27,7 @@ Features include:
 
 * Multiple ways to avoid being tricked by overly aggressive HTTP caches
 * Millisecond timestamp for setting clocks
-* JSON and [Erlang Term Format](https://www.erlang.org/doc/apps/erts/erl_ext_dist.html) responses
+* JSON responses
 * Optional device geo-location
 * Optional public IP address and port used to make the request
 
@@ -68,13 +68,13 @@ Req.get!("http://whenwhere.nerves-project.org/").body
 #   }
 ```
 
-Here's a minimal `:httpc` example that requests an Erlang binary term instead:
+Here's a minimal `:httpc` example:
 
 ```elixir
 Application.ensure_all_started(:inets)
 
-{:ok, {_, _, body}} = :httpc.request(:get, {"http://whenwhere.nerves-project.org/", [{~c"content-type", "application/x-erlang-binary"}]}, [], [])
-body |> IO.iodata_to_binary() |> :erlang.binary_to_term([:safe])
+{:ok, {_, _, body}} = :httpc.request(:get, {"http://whenwhere.nerves-project.org/", [{~c"content-type", "application/json"}]}, [], [])
+body |> IO.iodata_to_binary() |> :json.decode()
 #=> %{
 #     "now" => "2024-05-29T00:43:08.383Z",
 #     "time_zone" => "Australia/Brisbane",
@@ -103,10 +103,9 @@ Both HTTP GET and HEAD methods return the following headers:
 * `x-now` - ISO 8601 date/time string with millisecond precision in UTC (e.g., `2024-05-29T00:22:09.890Z`)
 * `x-nonce` - The value of the `nonce` query parameter if specified
 
-The `content-type` request header selects JSON-encoded (`application/json`) or
-Erlang Term Format-encoded (`application/x-erlang-binary`) results. JSON is the
-default. The contents will be a map with the following fields. Note that many
-are optional.
+The `content-type` request header selects JSON-encoded (`application/json`).
+The contents will be a map with the following fields. Note that many are
+optional.
 
 * `"now"` - ISO 8601 data/time string with millisecond precision in UTC
 * `"time_zone"` - Optional geo-located time zone in IANA time zone database format
