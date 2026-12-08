@@ -52,9 +52,7 @@ $ curl https://whenwhere.nerves-project.org | jq .
 In Elixir, here's an example using [`Req`](https://hexdocs.pm/req/readme.html):
 
 ```elixir
-Mix.install([
-  {:req, "~> 0.5.0"}
-])
+Mix.install([:req])
 
 Req.get!("http://whenwhere.nerves-project.org/").body
 #=> %{
